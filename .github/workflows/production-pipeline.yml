@@ -1,0 +1,34 @@
+name: Vice Radar production pipeline
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: vice-radar-production
+  cancel-in-progress: false
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng libsndfile1 fonts-dejavu-core
+      - run: pip install -r requirements-media.txt Pillow
+      - name: Produce narrated prototype
+        run: python -m scripts.short_demo
+      - name: Mix original ambient audio
+        run: python -m scripts.mix_audio
+      - name: Technical quality gate
+        run: python -m agents.quality_control output/short-with-ambient.mp4
+      - name: Save preview for human review
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: vice-radar-review
+          path: |
+            output/short-with-ambient.mp4
+            output/quality-report.json
+          retention-days: 3
