@@ -1,0 +1,23 @@
+{
+  "status": "prototype_rejected",
+  "publication_allowed": false,
+  "style": "dynamic cinematic gaming documentary",
+  "visuals": {
+    "scene_changes_seconds": [
+      2,
+      4
+    ],
+    "animated_maps": true,
+    "kinetic_captions": true,
+    "camera_motion": true,
+    "authorized_assets_only": true
+  },
+  "voice": {
+    "previous_engine": "kokoro",
+    "previous_sample": "rejected",
+    "alternative": "evaluate open-source Spanish voices including Piper",
+    "require_listening_approval": true
+  },
+  "budget_usd": 0,
+  "higgsfield": false
+}
