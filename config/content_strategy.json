@@ -1,0 +1,50 @@
+{
+  "categories": [
+    {
+      "id": "map",
+      "weight": 30,
+      "topics": [
+        "Vice City",
+        "Leonida",
+        "landmarks",
+        "geography",
+        "exploration"
+      ]
+    },
+    {
+      "id": "gameplay",
+      "weight": 25,
+      "topics": [
+        "mechanics",
+        "NPC behavior",
+        "vehicles",
+        "weather",
+        "wildlife",
+        "environmental details"
+      ]
+    },
+    {
+      "id": "secrets",
+      "weight": 20
+    },
+    {
+      "id": "comparisons",
+      "weight": 10
+    },
+    {
+      "id": "theories",
+      "weight": 10
+    },
+    {
+      "id": "news",
+      "weight": 5
+    }
+  ],
+  "rules": [
+    "Distinguish confirmed details from speculation",
+    "Use official evidence or documented gameplay when available",
+    "Never invent discoveries",
+    "Use original or authorized visuals",
+    "Require human approval before publishing"
+  ]
+}
