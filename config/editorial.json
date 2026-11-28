@@ -1,0 +1,9 @@
+{
+  "channel": "Vice Radar",
+  "language": "es",
+  "shorts_per_day": 2,
+  "long_videos_per_week": 1,
+  "budget_usd": 0,
+  "approval_required": true,
+  "higgsfield": false
+}
