@@ -1,0 +1,12 @@
+{
+  "engine": "kokoro",
+  "status": "pending_integration_and_voice_test",
+  "language": "es",
+  "voice_preference": "adult masculine Latin American Spanish",
+  "style": "natural, expressive gaming documentary",
+  "pace": "dynamic with natural pauses",
+  "budget_usd": 0,
+  "require_license_review": true,
+  "require_audio_quality_review": true,
+  "allow_voice_impersonation": false
+}
