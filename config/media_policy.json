@@ -1,0 +1,16 @@
+{
+  "default": "deny",
+  "assets": [],
+  "required_fields": [
+    "path",
+    "source_url",
+    "license",
+    "permission_verified"
+  ],
+  "allowed_types": [
+    "image",
+    "video",
+    "audio"
+  ],
+  "notes": "Only use original or explicitly authorized assets. Official promotional material is not automatically licensed for reuse."
+}
