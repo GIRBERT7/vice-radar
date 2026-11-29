@@ -1,14 +1,19 @@
 """Local open-source narration prototype."""
 import argparse
+from functools import lru_cache
+
+@lru_cache(maxsize=1)
+def spanish_pipeline():
+    from kokoro import KPipeline
+    return KPipeline(lang_code="e")
 from pathlib import Path
 
 def narrate(text, output, voice="em_alex"):
     import numpy as np
     import soundfile as sf
-    from kokoro import KPipeline
     if not text.strip() or len(text)>3000:
         raise ValueError("Expected a short narration script")
-    pipeline=KPipeline(lang_code="e")
+    pipeline=spanish_pipeline()
     chunks=[audio for _,_,audio in pipeline(text,voice=voice)]
     if not chunks:
         raise ValueError("No audio generated")
