@@ -1,0 +1,32 @@
+import argparse
+import json
+from pathlib import Path
+from agents.scene_plan import validate
+
+def prepare(brief):
+    if brief.get("status")!="awaiting_script" or not brief.get("sources") or not brief.get("evidence"):
+        raise ValueError("Reviewed editorial brief required")
+    evidence=brief["evidence"]
+    if not isinstance(evidence,list) or not all(isinstance(x,str) and x.strip() for x in evidence):
+        raise ValueError("Expected reviewed evidence sentences")
+    topic=brief["topic"]
+    scenes=[{"narration":"Hoy en Vice Radar: "+topic,"caption":topic[:100],"seconds":5,"visual":"original_typography","motion":"zoom"}]
+    for sentence in evidence[:4]:
+        if len(sentence)>500:
+            raise ValueError("Evidence sentence too long")
+        scenes.append({"narration":sentence,"caption":"DETALLE DOCUMENTADO","seconds":10,"visual":"original_radar","motion":"pan"})
+    scenes.append({"narration":"¿Qué otro detalle te gustaría explorar?","caption":"VICE RADAR","seconds":5,"visual":"original_typography","motion":"pulse"})
+    plan={"scenes":scenes,"sources":brief["sources"],"publication_allowed":False}
+    validate(plan)
+    return plan
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("queue",type=Path)
+    p.add_argument("destination",type=Path)
+    a=p.parse_args()
+    q=json.loads(a.queue.read_text(encoding="utf-8"))
+    if not q.get("briefs"):
+        raise SystemExit("No reviewed briefs; production stopped")
+    a.destination.parent.mkdir(parents=True,exist_ok=True)
+    a.destination.write_text(json.dumps(prepare(q["briefs"][0]),ensure_ascii=False,indent=2),encoding="utf-8")
