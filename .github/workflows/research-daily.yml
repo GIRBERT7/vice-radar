@@ -1,6 +1,8 @@
 name: Official research review
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '17 12 * * *'
 permissions:
   contents: read
 concurrency:
