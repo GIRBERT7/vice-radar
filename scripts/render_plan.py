@@ -3,6 +3,7 @@ from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
 from agents.scene_plan import validate
 from agents.narrator import narrate
+from scripts.explainer_scene import render_visual
 
 def render(plan):
     scenes=validate(plan)["scenes"]
@@ -45,6 +46,9 @@ def render(plan):
         motion={"zoom":"min(1.12,1+0.0006*on)","pan":"1.12","pulse":"1.05+0.025*sin(on/12)","slide":"1.12"}[s["motion"]]
         x="(iw-iw/zoom)*(0.5+0.45*sin(on/100))" if s["motion"] in ("pan","slide") else "iw/2-iw/zoom/2"
         vf=f"zoompan=z='{motion}':x='{x}':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30"
+        animated=out/f"animated{i}.mp4"
+        render_visual(s,duration,i,animated)
+        vf="null"
         # Accent line and per-scene fades, independent of camera motion.
         vf += ",drawbox=x=90:y=310:w=900:h=4:color=0x65e2dd@0.6:t=fill"
         vf += ",fade=t=in:st=0:d=0.18"
@@ -65,7 +69,7 @@ def render(plan):
         subtitle=out/f"plan{i}.srt"
         subtitle.write_text("\n".join(cues),encoding="utf-8")
         vf += f",subtitles={subtitle}:force_style='FontName=DejaVu Sans,FontSize=17,Alignment=2,MarginV=48,Outline=2,Shadow=0'"
-        subprocess.run(["ffmpeg","-y","-loop","1","-i",str(out/f"plan{i}.png"),"-i",str(out/f"plan{i}.wav"),"-vf",vf,"-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-c:a","aac","-ar","48000","-af","apad","-t",str(duration),str(out/f"plan{i}.mp4")],check=True)
+        subprocess.run(["ffmpeg","-y","-i",str(animated),"-i",str(out/f"plan{i}.wav"),"-vf",vf,"-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-c:a","aac","-ar","48000","-af","apad","-t",str(duration),str(out/f"plan{i}.mp4")],check=True)
     (out/"scene-timing.json").write_text(json.dumps(timing,indent=2))
     (out/"plan-concat.txt").write_text("".join(f"file 'plan{i}.mp4'\n" for i in range(len(scenes))))
     subprocess.run(["ffmpeg","-y","-f","concat","-safe","0","-i",str(out/"plan-concat.txt"),"-c","copy",str(out/"short-preview.mp4")],check=True)
