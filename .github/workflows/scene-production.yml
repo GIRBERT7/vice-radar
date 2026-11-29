@@ -29,10 +29,33 @@ jobs:
         with:
           python-version: '3.11'
       - run: python -m unittest discover -s tests -v
-      - run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng libsndfile1 fonts-dejavu-core
-      - run: pip install -r requirements-media.txt Pillow
+      - name: Check available reviewed topics
+        id: availability
+        env:
+          MODE: ${{ inputs.mode }}
+          TOPIC: ${{ inputs.topic }}
+          REVISION: ${{ inputs.revision }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from agents.prepare_production import select_briefs
+          reviewed=json.loads(Path("config/reviewed_evidence.json").read_text())
+          history=json.loads(Path("config/produced_topics.json").read_text())
+          candidates=select_briefs([x for x in reviewed if x.get("verification")=="verified" and x.get("evidence") and x.get("sources")],history,os.environ.get("TOPIC") or None,os.environ.get("REVISION")=="true")
+          ready=os.environ["MODE"]=="demo" or bool(candidates)
+          with open(os.environ["GITHUB_OUTPUT"],"a") as f:
+              f.write("ready="+str(ready).lower()+"\n")
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write("Reviewed eligible topics: "+str(len(candidates))+"\n")
+              if not ready: f.write("No eligible topic. Rendering skipped.\n")
+          PY
+      - if: steps.availability.outputs.ready == 'true'
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng libsndfile1 fonts-dejavu-core
+      - if: steps.availability.outputs.ready == 'true'
+        run: pip install -r requirements-media.txt Pillow
       - name: Prepare editorial plan
-        if: inputs.mode == 'editorial'
+        if: steps.availability.outputs.ready == 'true' && inputs.mode == 'editorial'
         env:
           TOPIC: ${{ inputs.topic }}
           REVISION: ${{ inputs.revision }}
@@ -43,6 +66,7 @@ jobs:
           if [ -n "$TOPIC" ]; then args+=(--topic "$TOPIC"); fi
           python -m agents.prepare_production output/editorial-queue.json output/editorial-plan.json "${args[@]}"
       - name: Render selected plan
+        if: steps.availability.outputs.ready == 'true'
         env:
           MODE: ${{ inputs.mode }}
         run: |
@@ -51,14 +75,18 @@ jobs:
           else
             python -m scripts.render_plan config/sample_scene_plan.json
           fi
-      - run: python -m scripts.mix_audio
-      - run: python -m agents.quality_control output/short-with-ambient.mp4
+      - if: steps.availability.outputs.ready == 'true'
+        run: python -m scripts.mix_audio
+      - if: steps.availability.outputs.ready == 'true'
+        run: python -m agents.quality_control output/short-with-ambient.mp4
       - name: Bind review to rendered video
+        if: steps.availability.outputs.ready == 'true'
         run: |
           python -c 'import json; from pathlib import Path; from agents.review_record import review_record; p=Path("output"); r=review_record(p/"short-with-ambient.mp4",json.loads((p/"quality-report.json").read_text())); (p/"review-record.json").write_text(json.dumps(r,indent=2))'
-      - run: python -m agents.production_history
+      - if: steps.availability.outputs.ready == 'true'
+        run: python -m agents.production_history
       - uses: actions/upload-artifact@v4
-        if: always()
+        if: always() && steps.availability.outputs.ready == 'true'
         with:
           name: variable-scene-review
           path: |
@@ -71,7 +99,7 @@ jobs:
             output/scene-timing.json
           retention-days: 14
       - name: Record successful editorial draft
-        if: success() && inputs.mode == 'editorial' && github.ref == 'refs/heads/main'
+        if: success() && steps.availability.outputs.ready == 'true' && inputs.mode == 'editorial' && github.ref == 'refs/heads/main'
         run: |
           python -m agents.register_production
           if ! git diff --quiet -- config/produced_topics.json; then
