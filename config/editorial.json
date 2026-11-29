@@ -5,5 +5,14 @@
   "long_videos_per_week": 1,
   "budget_usd": 0,
   "approval_required": true,
-  "higgsfield": false
+  "higgsfield": false,
+  "automation": {
+    "enabled": false,
+    "research_runs_per_day": 1,
+    "max_short_drafts_per_day": 2,
+    "max_parallel_productions": 1,
+    "paid_fallback": false,
+    "publication_enabled": false,
+    "requires_successful_integration_test": true
+  }
 }
