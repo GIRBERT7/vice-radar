@@ -19,6 +19,18 @@ jobs:
           python-version: '3.12'
       - run: python -m unittest discover -s tests -v
       - run: python -m agents.editorial_pipeline --reviewed config/reviewed_evidence.json --page https://www.rockstargames.com/newswire --page https://ir.take2games.com/news-releases
+      - name: Summarize editorial results
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          q = json.loads(Path("output/editorial-queue.json").read_text())
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as out:
+              out.write("# Vice Radar — Investigación diaria\n\n")
+              for label, key in [("Candidatos", "candidates"), ("Briefs revisados", "briefs"), ("Incidencias de fuentes", "source_errors")]:
+                  out.write(f"- {label}: {len(q.get(key, []))}\n")
+              out.write("\nPublicación desactivada. Los candidatos no equivalen a hechos verificados.\n")
+          PY
       - uses: actions/upload-artifact@v4
         with:
           name: official-research-queue
