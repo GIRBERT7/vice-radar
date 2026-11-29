@@ -1,5 +1,13 @@
 import argparse
 import json
+import unicodedata
+
+def topic_key(value):
+    return " ".join(unicodedata.normalize("NFKC",value).casefold().split())
+
+def select_briefs(briefs, history, topic=None, revision=False):
+    seen={topic_key(x) for x in history}
+    return [b for b in briefs if (topic is None or topic_key(b["topic"])==topic_key(topic)) and (revision or topic_key(b["topic"]) not in seen)]
 from pathlib import Path
 from agents.scene_plan import validate
 from agents.researcher import allowed
@@ -32,12 +40,15 @@ if __name__=="__main__":
     p.add_argument("queue",type=Path)
     p.add_argument("destination",type=Path)
     p.add_argument("--topic",default=None)
+    p.add_argument("--history",type=Path)
+    p.add_argument("--revision",action="store_true")
     a=p.parse_args()
     q=json.loads(a.queue.read_text(encoding="utf-8"))
     if not q.get("briefs"):
         raise SystemExit("No reviewed briefs; production stopped")
-    selected=[b for b in q["briefs"] if a.topic is None or b["topic"].casefold()==a.topic.casefold()]
+    history=json.loads(a.history.read_text(encoding="utf-8")) if a.history else []
+    selected=select_briefs(q["briefs"],history,a.topic,a.revision)
     if not selected:
-        raise SystemExit("Requested topic has no reviewed evidence")
+        raise SystemExit("No eligible new topic; use explicit revision for an existing topic")
     a.destination.parent.mkdir(parents=True,exist_ok=True)
     a.destination.write_text(json.dumps(prepare(selected[0]),ensure_ascii=False,indent=2),encoding="utf-8")
