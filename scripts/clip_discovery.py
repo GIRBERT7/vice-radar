@@ -7,6 +7,10 @@ import re
 from pathlib import Path
 
 QUERIES = [
+    "GTA VI scenery creative commons",
+    "GTA VI map exploration creative commons",
+    "GTA VI landscapes CC BY",
+    "GTA VI weather creative commons",
     "GTA VI funny moments",
     "GTA 6 bugs glitches",
     "GTA VI random events NPC",
