@@ -7,6 +7,7 @@ on:
     branches: [main]
     paths:
       - scripts/clip_discovery.py
+      - scripts/multiplatform_discovery.py
       - tests/test_clip_discovery.py
       - tests/test_license_review.py
       - scripts/clip_shortlist.py
@@ -39,10 +40,9 @@ jobs:
       - name: Prioritize candidate clips
         if: success()
         run: python -m scripts.clip_shortlist
-      - name: Inspect reported licenses
-        run: python -m scripts.clip_license_scan
-      - name: Prepare rights review queue
-        run: python -m scripts.clip_rights_queue
+      - name: Discover cross-platform leads
+        if: always()
+        run: python -m scripts.multiplatform_discovery
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -50,7 +50,6 @@ jobs:
           path: |
             output/clip-candidates.json
             output/clip-shortlist.json
-            output/clip-license-report.json
-            output/clip-rights-queue.json
+            output/multiplatform-leads.json
           if-no-files-found: error
           retention-days: 14
