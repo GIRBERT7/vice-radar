@@ -1,0 +1,33 @@
+name: Gameplay production
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - config/authorized_clips.json
+      - scripts/gameplay_pipeline.py
+      - .github/workflows/gameplay-production.yml
+permissions:
+  contents: read
+concurrency:
+  group: gameplay-production
+  cancel-in-progress: false
+jobs:
+  produce:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: python -m unittest discover -s tests
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng libsndfile1 fonts-dejavu-core
+      - run: pip install -r requirements-media.txt
+      - run: python -m scripts.gameplay_pipeline
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-review
+          path: output/gameplay/
+          retention-days: 7
