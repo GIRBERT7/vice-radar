@@ -69,6 +69,9 @@ jobs:
           if [ "$REVISION" = true ]; then args+=(--revision); fi
           if [ -n "$TOPIC" ]; then args+=(--topic "$TOPIC"); fi
           python -m agents.prepare_production output/editorial-queue.json output/editorial-plan.json "${args[@]}"
+      - name: Generate YouTube metadata draft
+        if: steps.availability.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.mode == 'editorial')
+        run: python -m agents.seo
       - name: Render selected plan
         if: steps.availability.outputs.ready == 'true'
         env:
@@ -101,6 +104,7 @@ jobs:
             output/editorial-queue.json
             output/editorial-plan.json
             output/scene-timing.json
+            output/youtube-metadata.json
           retention-days: 14
       - name: Record successful editorial draft
         if: success() && steps.availability.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.mode == 'editorial') && github.ref == 'refs/heads/main'
