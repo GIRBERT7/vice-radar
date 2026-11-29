@@ -31,3 +31,51 @@ def collect(feed_urls):
             if allowed(link) and any(k in title.casefold() for k in ("gta vi", "gta 6", "grand theft auto vi")):
                 results.append({"topic": title, "sources": [link], "verification": "pending", "published": item.findtext("pubDate", "")})
     return results
+
+from html.parser import HTMLParser
+from urllib.parse import urljoin
+
+class OfficialLinks(HTMLParser):
+    def __init__(self, base):
+        super().__init__()
+        self.base=base
+        self.href=None
+        self.parts=[]
+        self.results=[]
+    def handle_starttag(self, tag, attrs):
+        if tag=="a":
+            self.href=dict(attrs).get("href")
+            self.parts=[]
+    def handle_data(self, data):
+        if self.href:
+            self.parts.append(data)
+    def handle_endtag(self, tag):
+        if tag=="a" and self.href:
+            link=urljoin(self.base,self.href)
+            title=" ".join(" ".join(self.parts).split())
+            if allowed(link) and any(k in title.casefold() for k in ("gta vi","gta 6","grand theft auto vi")):
+                self.results.append({"topic":title[:300],"sources":[link],"verification":"pending"})
+            self.href=None
+
+def collect_pages(urls):
+    opener=urllib.request.build_opener(OfficialRedirect())
+    results=[]
+    errors=[]
+    for url in urls:
+        if not allowed(url):
+            raise ValueError("Unapproved source")
+        try:
+            with opener.open(url,timeout=15) as response:
+                raw=response.read(2000001)
+                base=response.geturl()
+            if len(raw)>2000000:
+                raise ValueError("Page too large")
+            parser=OfficialLinks(base)
+            parser.feed(raw.decode("utf-8",errors="replace"))
+            results.extend(parser.results)
+            if not parser.results:
+                errors.append({"source":url,"status":"no_matching_links"})
+        except (OSError,ValueError) as exc:
+            errors.append({"source":url,"status":type(exc).__name__})
+    unique={x["sources"][0]:x for x in results}
+    return list(unique.values()),errors
