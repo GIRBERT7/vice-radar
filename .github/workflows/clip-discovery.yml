@@ -6,6 +6,7 @@ on:
     paths:
       - scripts/clip_discovery.py
       - tests/test_clip_discovery.py
+      - scripts/clip_shortlist.py
       - .github/workflows/clip-discovery.yml
 permissions:
   contents: read
@@ -24,10 +25,15 @@ jobs:
         run: python -m pip install 'yt-dlp>=2025.1.1,<2028'
       - name: Find video candidates
         run: python -m scripts.clip_discovery
+      - name: Prioritize candidate clips
+        if: success()
+        run: python -m scripts.clip_shortlist
       - uses: actions/upload-artifact@v4
         if: always()
         with:
           name: clip-candidates
-          path: output/clip-candidates.json
+          path: |
+            output/clip-candidates.json
+            output/clip-shortlist.json
           if-no-files-found: error
           retention-days: 14
