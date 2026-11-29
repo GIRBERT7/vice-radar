@@ -37,9 +37,9 @@ def video_id(link):
 
 def extract_links(text):
     # Recognize URLs even when search engines wrap/escape them.
-    text = text.replace("&amp;", "&")
+    text = text.replace("&amp;", "&").replace("\\u0026", "&")
     for match in re.findall(r'https?://[^\\s<>"\\\']+', text):
-        yield match.rstrip(").,;")
+        yield urllib.parse.unquote(match.rstrip(").,;"))
     for match in re.findall(r'(?:https?%3A%2F%2F)(?:www\\.)?youtube\\.com[^\\s<>"\\\']+', text, flags=re.I):
         yield urllib.parse.unquote(match)
 
