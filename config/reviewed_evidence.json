@@ -1,1 +1,16 @@
-[]
+[
+  {
+    "topic": "Seis destinos de Leonida",
+    "category": "mapa",
+    "verification": "verified",
+    "sources": [
+      "https://www.rockstargames.com/VI/only-in-leonida"
+    ],
+    "evidence": [
+      "Vice City y Leonida Keys figuran entre los destinos presentados por Rockstar.",
+      "Grassrivers y Port Gellhorn también aparecen en la presentación oficial.",
+      "La lista incluye además Ambrosia y Mount Kalaga."
+    ],
+    "review_note": "Comprobados únicamente los nombres de los destinos; sin afirmaciones sobre tamaño, distancias o mecánicas. Borrador sujeto a revisión editorial."
+  }
+]
