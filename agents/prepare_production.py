@@ -31,9 +31,13 @@ if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("queue",type=Path)
     p.add_argument("destination",type=Path)
+    p.add_argument("--topic",default=None)
     a=p.parse_args()
     q=json.loads(a.queue.read_text(encoding="utf-8"))
     if not q.get("briefs"):
         raise SystemExit("No reviewed briefs; production stopped")
+    selected=[b for b in q["briefs"] if a.topic is None or b["topic"].casefold()==a.topic.casefold()]
+    if not selected:
+        raise SystemExit("Requested topic has no reviewed evidence")
     a.destination.parent.mkdir(parents=True,exist_ok=True)
-    a.destination.write_text(json.dumps(prepare(q["briefs"][0]),ensure_ascii=False,indent=2),encoding="utf-8")
+    a.destination.write_text(json.dumps(prepare(selected[0]),ensure_ascii=False,indent=2),encoding="utf-8")
