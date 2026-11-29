@@ -1,0 +1,24 @@
+{
+  "style": "animated_explainer",
+  "status": "planned_not_implemented",
+  "supersedes": "creative_direction_v2.json",
+  "visual_modes": [
+    "kinetic_typography",
+    "expressive_original_cartoon_characters",
+    "progressive_whiteboard_drawing"
+  ],
+  "palette": [
+    "#FFFFFF",
+    "#101B30",
+    "#00C9B7",
+    "#FFCE60"
+  ],
+  "scene_change_seconds_target": [
+    2,
+    4
+  ],
+  "original_assets_only": true,
+  "real_photos_optional_with_verified_license": true,
+  "additional_budget_usd": 0,
+  "publication_allowed": false
+}
