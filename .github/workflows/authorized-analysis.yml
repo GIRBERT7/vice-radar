@@ -1,0 +1,31 @@
+name: Authorized footage analysis
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - config/authorized_clips.json
+      - scripts/analyze_authorized_queue.py
+      - .github/workflows/authorized-analysis.yml
+permissions:
+  contents: read
+concurrency:
+  group: authorized-analysis
+  cancel-in-progress: false
+jobs:
+  analyze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - run: python -m scripts.analyze_authorized_queue
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: authorized-analysis
+          path: output/authorized-analysis/
+          retention-days: 7
