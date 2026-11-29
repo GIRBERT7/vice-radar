@@ -18,6 +18,14 @@ def render(plan):
             for k in range(5):
                 d.line((80,480+k*100,1000,650+k*100),fill=(45,75,105),width=3)
             d.text((540,820),f"{i+1:02d}",font=ImageFont.truetype(font,260),anchor="mm",fill="#65e2dd")
+        elif s["visual"]=="original_abstract_map":
+            for x in range(100,1000,90):
+                d.line((x,400,x,1200),fill="#29465b",width=2)
+            for y in range(400,1201,90):
+                d.line((100,y,990,y),fill="#29465b",width=2)
+            polygon=[(210,480),(610,420),(870,620),(730,830),(820,1080),(470,1160),(260,930),(330,710)]
+            d.polygon(polygon,fill="#254b60",outline="#65e2dd",width=6)
+            d.text((540,1240),"MAPA ABSTRACTO",font=ImageFont.truetype(font,32),anchor="mm",fill="white")
         else:
             for r in range(80,490,60):
                 d.ellipse((540-r,820-r,540+r,820+r),outline=(45,105,125),width=4)
@@ -37,6 +45,10 @@ def render(plan):
         motion={"zoom":"min(1.12,1+0.0006*on)","pan":"1.12","pulse":"1.05+0.025*sin(on/12)","slide":"1.12"}[s["motion"]]
         x="(iw-iw/zoom)*(0.5+0.45*sin(on/100))" if s["motion"] in ("pan","slide") else "iw/2-iw/zoom/2"
         vf=f"zoompan=z='{motion}':x='{x}':y='ih/2-ih/zoom/2':d=1:s=1080x1920:fps=30"
+        # Accent line and per-scene fades, independent of camera motion.
+        vf += ",drawbox=x=90:y=310:w=900:h=4:color=0x65e2dd@0.6:t=fill"
+        vf += ",fade=t=in:st=0:d=0.18"
+        vf += f",fade=t=out:st={max(0,duration-0.18):.3f}:d=0.18"
         subprocess.run(["ffmpeg","-y","-loop","1","-i",str(out/f"plan{i}.png"),"-i",str(out/f"plan{i}.wav"),"-vf",vf,"-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-c:a","aac","-ar","48000","-af","apad","-t",str(duration),str(out/f"plan{i}.mp4")],check=True)
     (out/"scene-timing.json").write_text(json.dumps(timing,indent=2))
     (out/"plan-concat.txt").write_text("".join(f"file 'plan{i}.mp4'\n" for i in range(len(scenes))))
