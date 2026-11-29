@@ -1,0 +1,43 @@
+name: Daily production report
+on:
+  schedule:
+    - cron: '15 23 * * *'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+jobs:
+  report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Summarize production and queue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/actions/workflows/scene-production.yml/runs?per_page=100&created=$(date -u -d '24 hours ago' +%Y-%m-%dT%H:%M:%SZ)..$(date -u +%Y-%m-%dT%H:%M:%SZ)" --jq '.workflow_runs[] | {id,status,conclusion}' > runs.jsonl
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          from datetime import datetime, timezone
+          from agents.prepare_production import topic_key
+          history=json.loads(Path("config/produced_topics.json").read_text())
+          reviewed=json.loads(Path("config/reviewed_evidence.json").read_text())
+          seen={topic_key(t) for t in history}
+          pending=[x["topic"] for x in reviewed if x.get("verification")=="verified" and x.get("evidence") and x.get("sources") and topic_key(x["topic"]) not in seen]
+          runs=[json.loads(s) for s in Path("runs.jsonl").read_text().splitlines() if s.strip()]
+          report={"generated_at":datetime.now(timezone.utc).isoformat(),"registered_topics":len(seen),"pending_topics":pending,"runs_last_24h":runs,"publication_allowed":False}
+          Path("daily-report.json").write_text(json.dumps(report,ensure_ascii=False,indent=2))
+          with open(os.environ["GITHUB_STEP_SUMMARY"],"a") as f:
+              f.write("# Vice Radar — informe diario\n")
+              f.write(f"- Temas registrados (histórico): {len(seen)}\n- Temas disponibles: {len(pending)}\n- Ejecuciones últimas 24 h: {len(runs)}\n")
+              for run in runs:
+                  f.write(f"- Ejecución {run['id']}: {run['conclusion'] or run['status']}\n")
+              f.write("\nUna ejecución exitosa no demuestra que se haya generado un video. Publicación desactivada.\n")
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: daily-report
+          path: daily-report.json
+          retention-days: 14
