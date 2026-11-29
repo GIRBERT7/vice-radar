@@ -6,6 +6,10 @@ on:
         type: choice
         options: [demo, editorial]
         default: editorial
+      revision:
+        description: Allow revision of a previously produced topic
+        type: boolean
+        default: false
       topic:
         description: Optional exact reviewed topic
         type: string
@@ -31,9 +35,11 @@ jobs:
         if: inputs.mode == 'editorial'
         env:
           TOPIC: ${{ inputs.topic }}
+          REVISION: ${{ inputs.revision }}
         run: |
           python -m agents.editorial_pipeline --reviewed config/reviewed_evidence.json --page https://www.rockstargames.com/newswire --page https://ir.take2games.com/news-releases
-          args=()
+          args=(--history config/produced_topics.json)
+          if [ "$REVISION" = true ]; then args+=(--revision); fi
           if [ -n "$TOPIC" ]; then args+=(--topic "$TOPIC"); fi
           python -m agents.prepare_production output/editorial-queue.json output/editorial-plan.json "${args[@]}"
       - name: Render selected plan
