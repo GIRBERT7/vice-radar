@@ -1,0 +1,23 @@
+{
+  "provider": "gemini",
+  "enabled": false,
+  "activation_requires_eligible_adult_operator": true,
+  "additional_budget_usd": 0,
+  "language": "es",
+  "roles": {
+    "researcher": "Summarize supplied official evidence; distinguish facts from speculation",
+    "writer": "Create original 30–45 second narration from reviewed evidence",
+    "director": "Plan dynamic scenes with authorized assets and original graphics",
+    "seo": "Prepare accurate title and description",
+    "reviewer": "Flag unsupported claims and rights issues"
+  },
+  "output_fields": [
+    "title",
+    "narration",
+    "scenes",
+    "source_references",
+    "description",
+    "review_flags"
+  ],
+  "publication_allowed": false
+}
