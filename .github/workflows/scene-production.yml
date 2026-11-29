@@ -18,7 +18,7 @@ concurrency:
   group: scene-production
   cancel-in-progress: false
 permissions:
-  contents: read
+  contents: write
 jobs:
   preview:
     runs-on: ubuntu-latest
@@ -70,3 +70,15 @@ jobs:
             output/editorial-plan.json
             output/scene-timing.json
           retention-days: 14
+      - name: Record successful editorial draft
+        if: success() && inputs.mode == 'editorial' && github.ref == 'refs/heads/main'
+        run: |
+          python -m agents.register_production
+          if ! git diff --quiet -- config/produced_topics.json; then
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add config/produced_topics.json
+            git commit -m 'Record completed editorial draft'
+            git pull --rebase origin main
+            git push origin HEAD:main
+          fi
