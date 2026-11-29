@@ -6,6 +6,7 @@ on:
     paths:
       - scripts/clip_discovery.py
       - tests/test_clip_discovery.py
+      - tests/test_license_review.py
       - scripts/clip_shortlist.py
       - scripts/clip_license_scan.py
       - agents/license_review.py
@@ -23,6 +24,8 @@ jobs:
           python-version: '3.11'
       - name: Test clip discovery logic
         run: python -m unittest discover -s tests -p 'test_clip_discovery.py' -v
+      - name: Test license safeguards
+        run: python -m unittest discover -s tests -p 'test_license_review.py' -v
       - name: Install metadata search client
         run: python -m pip install 'yt-dlp>=2025.1.1,<2028'
       - name: Find video candidates
