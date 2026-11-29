@@ -1,0 +1,37 @@
+{
+  "style": "motion_comic",
+  "supersedes": "creative_direction_v3.json",
+  "status": "planned",
+  "art_direction": {
+    "medium": "original cinematic graphic novel",
+    "palette": [
+      "coral",
+      "purple",
+      "turquoise",
+      "amber"
+    ],
+    "setting": "tropical urban environments",
+    "character_consistency": "reference sheets and stable character identifiers"
+  },
+  "scene_requirements": [
+    "foreground",
+    "background",
+    "camera_motion",
+    "character_reference_if_present",
+    "asset_license"
+  ],
+  "animation": [
+    "parallax",
+    "layer_translation",
+    "camera_pan",
+    "camera_zoom",
+    "subtitles"
+  ],
+  "image_provider": {
+    "enabled": false,
+    "provider": null,
+    "paid_fallback": false
+  },
+  "additional_budget_usd": 0,
+  "publication_allowed": false
+}
