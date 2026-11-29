@@ -20,6 +20,7 @@ jobs:
       - name: Bind review to rendered video
         run: |
           python -c 'import json; from pathlib import Path; from agents.review_record import review_record; p=Path("output"); r=review_record(p/"short-with-ambient.mp4",json.loads((p/"quality-report.json").read_text())); (p/"review-record.json").write_text(json.dumps(r,indent=2))'
+      - run: python -m agents.production_history
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -28,4 +29,5 @@ jobs:
             output/short-with-ambient.mp4
             output/quality-report.json
             output/review-record.json
-          retention-days: 3
+            output/production-manifest.json
+          retention-days: 14
