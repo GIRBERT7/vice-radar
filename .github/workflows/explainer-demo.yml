@@ -1,0 +1,22 @@
+name: Explainer animation preview
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg fonts-dejavu-core
+      - run: pip install Pillow
+      - run: python -m scripts.explainer_demo
+      - uses: actions/upload-artifact@v4
+        with:
+          name: explainer-animation-preview
+          path: output/explainer-demo.mp4
+          retention-days: 14
