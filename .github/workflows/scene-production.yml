@@ -22,7 +22,7 @@ jobs:
       - name: Prepare editorial plan
         if: inputs.mode == 'editorial'
         run: |
-          python -m agents.editorial_pipeline --reviewed config/reviewed_evidence.json
+          python -m agents.editorial_pipeline --reviewed config/reviewed_evidence.json --page https://www.rockstargames.com/newswire --page https://ir.take2games.com/news-releases
           python -m agents.prepare_production output/editorial-queue.json output/editorial-plan.json
       - name: Render selected plan
         env:
@@ -48,4 +48,6 @@ jobs:
             output/quality-report.json
             output/review-record.json
             output/production-manifest.json
+            output/editorial-queue.json
+            output/editorial-plan.json
           retention-days: 14
