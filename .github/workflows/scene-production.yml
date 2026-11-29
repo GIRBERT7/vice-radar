@@ -6,6 +6,10 @@ on:
         type: choice
         options: [demo, editorial]
         default: editorial
+      topic:
+        description: Optional exact reviewed topic
+        type: string
+        required: false
 concurrency:
   group: scene-production
   cancel-in-progress: false
@@ -25,9 +29,13 @@ jobs:
       - run: pip install -r requirements-media.txt Pillow
       - name: Prepare editorial plan
         if: inputs.mode == 'editorial'
+        env:
+          TOPIC: ${{ inputs.topic }}
         run: |
           python -m agents.editorial_pipeline --reviewed config/reviewed_evidence.json --page https://www.rockstargames.com/newswire --page https://ir.take2games.com/news-releases
-          python -m agents.prepare_production output/editorial-queue.json output/editorial-plan.json
+          args=()
+          if [ -n "$TOPIC" ]; then args+=(--topic "$TOPIC"); fi
+          python -m agents.prepare_production output/editorial-queue.json output/editorial-plan.json "${args[@]}"
       - name: Render selected plan
         env:
           MODE: ${{ inputs.mode }}
