@@ -8,9 +8,17 @@ def allowed(url):
     p = urlparse(url)
     return p.scheme == "https" and p.hostname in HOSTS and not p.username and not p.password
 
+MEDIA_HOSTS={"www.ign.com","ign.com","www.gamespot.com","www.gamesradar.com","rockstarintel.com","www.gtabase.com","gtaforums.com","www.reddit.com"}
+DISCOVERY_PAGES=["https://www.ign.com/games/grand-theft-auto-vi","https://www.gamesradar.com/gta-6/","https://rockstarintel.com/","https://www.gtabase.com/gta-6/"]
+def discovery_allowed(url):
+    p=urlparse(url)
+    return allowed(url) or (p.scheme=="https" and p.hostname in MEDIA_HOSTS and not p.username and not p.password)
+def source_kind(url):
+    return "official" if allowed(url) else ("community" if urlparse(url).hostname in {"gtaforums.com","www.reddit.com"} else "specialist_media")
+
 class OfficialRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self, req, fp, code, msg, headers, newurl):
-        if not allowed(newurl):
+        if not discovery_allowed(newurl):
             raise ValueError("Unapproved redirect")
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
@@ -18,7 +26,7 @@ def collect(feed_urls):
     results = []
     opener = urllib.request.build_opener(OfficialRedirect())
     for url in feed_urls:
-        if not allowed(url):
+        if not discovery_allowed(url):
             raise ValueError("Unapproved source")
         with opener.open(url, timeout=15) as response:
             raw = response.read(1000001)
@@ -28,7 +36,7 @@ def collect(feed_urls):
         for item in root.findall(".//item"):
             title = item.findtext("title", "").strip()
             link = item.findtext("link", "").strip()
-            if allowed(link) and any(k in title.casefold() for k in ("gta vi", "gta 6", "grand theft auto vi")):
+            if discovery_allowed(link) and any(k in title.casefold() for k in ("gta vi", "gta 6", "grand theft auto vi")):
                 results.append({"topic": title, "sources": [link], "verification": "pending", "published": item.findtext("pubDate", "")})
     return results
 
@@ -62,7 +70,7 @@ def collect_pages(urls):
     results=[]
     errors=[]
     for url in urls:
-        if not allowed(url):
+        if not discovery_allowed(url):
             raise ValueError("Unapproved source")
         try:
             with opener.open(url,timeout=15) as response:
@@ -78,6 +86,8 @@ def collect_pages(urls):
         except (OSError,ValueError) as exc:
             errors.append({"source":url,"status":type(exc).__name__})
     unique={x["sources"][0]:x for x in results}
+    for candidate in unique.values():
+        candidate["source_kind"]=source_kind(candidate["sources"][0])
     return list(unique.values()),errors
 
 class SourceMetadata(HTMLParser):
@@ -94,7 +104,7 @@ def inspect_sources(candidates, limit=5):
     opener=urllib.request.build_opener(OfficialRedirect())
     for candidate in candidates[:limit]:
         url=candidate["sources"][0]
-        if not allowed(url):
+        if not discovery_allowed(url):
             continue
         try:
             with opener.open(url,timeout=10) as response:
