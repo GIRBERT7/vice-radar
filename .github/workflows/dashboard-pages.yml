@@ -1,6 +1,11 @@
 name: Deploy dashboard
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'dashboard/**'
+      - '.github/workflows/dashboard-pages.yml'
 permissions:
   contents: read
   pages: write
