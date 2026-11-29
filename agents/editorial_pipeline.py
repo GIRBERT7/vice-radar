@@ -2,7 +2,7 @@
 import argparse
 import json
 from pathlib import Path
-from agents.researcher import collect, collect_pages
+from agents.researcher import collect, collect_pages, inspect_sources
 from agents.verifier import review_candidate
 from agents.scriptwriter import build_brief
 
@@ -10,6 +10,8 @@ def run(feed_urls, reviewed, page_urls=()):
     candidates=[review_candidate(c) for c in collect(feed_urls)]
     pages, errors = collect_pages(page_urls)
     candidates.extend(review_candidate(c) for c in pages)
+    if page_urls:
+        inspect_sources(candidates)
     briefs=[]
     for item in reviewed:
         if item.get("verification")=="verified" and review_candidate(item)["verification"]=="pending":
