@@ -1,0 +1,30 @@
+name: Visual AI pilot
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/visual_ai.py
+      - .github/workflows/visual-ai-test.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install torch torchvision --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install 'transformers>=4.49,<5' pillow
+      - run: |
+          mkdir -p output/visual
+          python -c 'from PIL import Image,ImageDraw; im=Image.new("RGB",(320,240),"skyblue"); ImageDraw.Draw(im).rectangle((90,100,230,200),fill="green"); im.save("output/visual/frame-000.jpg")'
+          python -m scripts.visual_ai output/visual
+      - uses: actions/upload-artifact@v4
+        with:
+          name: visual-ai-pilot
+          path: output/visual/
+          retention-days: 7
