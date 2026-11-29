@@ -1,6 +1,11 @@
 name: Variable scene production
 on:
   workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [demo, editorial]
+        default: demo
 permissions:
   contents: read
 jobs:
@@ -14,7 +19,20 @@ jobs:
           python-version: '3.11'
       - run: sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng libsndfile1 fonts-dejavu-core
       - run: pip install -r requirements-media.txt Pillow
-      - run: python -m scripts.render_plan config/sample_scene_plan.json
+      - name: Prepare editorial plan
+        if: inputs.mode == 'editorial'
+        run: |
+          python -m agents.editorial_pipeline --reviewed config/reviewed_evidence.json
+          python -m agents.prepare_production output/editorial-queue.json output/editorial-plan.json
+      - name: Render selected plan
+        env:
+          MODE: ${{ inputs.mode }}
+        run: |
+          if [ "$MODE" = editorial ]; then
+            python -m scripts.render_plan output/editorial-plan.json
+          else
+            python -m scripts.render_plan config/sample_scene_plan.json
+          fi
       - run: python -m scripts.mix_audio
       - run: python -m agents.quality_control output/short-with-ambient.mp4
       - name: Bind review to rendered video
