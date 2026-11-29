@@ -17,6 +17,9 @@ jobs:
       - run: python -m scripts.render_plan config/sample_scene_plan.json
       - run: python -m scripts.mix_audio
       - run: python -m agents.quality_control output/short-with-ambient.mp4
+      - name: Bind review to rendered video
+        run: |
+          python -c 'import json; from pathlib import Path; from agents.review_record import review_record; p=Path("output"); r=review_record(p/"short-with-ambient.mp4",json.loads((p/"quality-report.json").read_text())); (p/"review-record.json").write_text(json.dumps(r,indent=2))'
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -24,4 +27,5 @@ jobs:
           path: |
             output/short-with-ambient.mp4
             output/quality-report.json
+            output/review-record.json
           retention-days: 3
