@@ -1,5 +1,7 @@
 name: Variable scene production
 on:
+  schedule:
+    - cron: '37 14,22 * * *'
   workflow_dispatch:
     inputs:
       mode:
@@ -25,6 +27,8 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.ref }}
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
@@ -32,7 +36,7 @@ jobs:
       - name: Check available reviewed topics
         id: availability
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'editorial' }}
           TOPIC: ${{ inputs.topic }}
           REVISION: ${{ inputs.revision }}
         run: |
@@ -55,7 +59,7 @@ jobs:
       - if: steps.availability.outputs.ready == 'true'
         run: pip install -r requirements-media.txt Pillow
       - name: Prepare editorial plan
-        if: steps.availability.outputs.ready == 'true' && inputs.mode == 'editorial'
+        if: steps.availability.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.mode == 'editorial')
         env:
           TOPIC: ${{ inputs.topic }}
           REVISION: ${{ inputs.revision }}
@@ -68,7 +72,7 @@ jobs:
       - name: Render selected plan
         if: steps.availability.outputs.ready == 'true'
         env:
-          MODE: ${{ inputs.mode }}
+          MODE: ${{ inputs.mode || 'editorial' }}
         run: |
           if [ "$MODE" = editorial ]; then
             python -m scripts.render_plan output/editorial-plan.json
@@ -99,7 +103,7 @@ jobs:
             output/scene-timing.json
           retention-days: 14
       - name: Record successful editorial draft
-        if: success() && steps.availability.outputs.ready == 'true' && inputs.mode == 'editorial' && github.ref == 'refs/heads/main'
+        if: success() && steps.availability.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.mode == 'editorial') && github.ref == 'refs/heads/main'
         run: |
           python -m agents.register_production
           if ! git diff --quiet -- config/produced_topics.json; then
