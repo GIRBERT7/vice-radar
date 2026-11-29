@@ -1,6 +1,8 @@
 name: Clip discovery pilot
 on:
   workflow_dispatch:
+  schedule:
+    - cron: '43 13 * * *'
   push:
     branches: [main]
     paths:
@@ -11,6 +13,9 @@ on:
       - scripts/clip_license_scan.py
       - agents/license_review.py
       - .github/workflows/clip-discovery.yml
+concurrency:
+  group: clip-discovery
+  cancel-in-progress: false
 permissions:
   contents: read
 jobs:
