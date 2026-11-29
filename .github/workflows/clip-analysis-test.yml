@@ -1,0 +1,36 @@
+name: Clip analysis integration test
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/clip_analyzer.py
+      - scripts/clip_review_pipeline.py
+      - .github/workflows/clip-analysis-test.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: sudo apt-get update && sudo apt-get install -y ffmpeg
+      - name: Generate original synthetic test footage
+        run: |
+          mkdir -p output
+          ffmpeg -y -f lavfi -i color=red:s=640x360:d=2 -f lavfi -i color=blue:s=640x360:d=2 -filter_complex '[0:v][1:v]concat=n=2:v=1:a=0' -c:v libx264 -pix_fmt yuv420p output/fixture.mp4
+          python -c 'import hashlib,json,pathlib; p=pathlib.Path("output/fixture.mp4"); pathlib.Path("output/authorization.json").write_text(json.dumps({"reuse_permission":"approved","permission_reference":"Original synthetic CI fixture, not gameplay","sha256":hashlib.sha256(p.read_bytes()).hexdigest()}))'
+      - name: Analyze fixture and extract frames
+        run: |
+          python -m scripts.clip_review_pipeline output/fixture.mp4 output/authorization.json output/review
+          python -c 'import json; r=json.load(open("output/review/visual-review.json")); assert r["frames"]; assert r["scene_changes_seconds"]; assert not r["publication_allowed"]; assert not r["semantic_analysis_completed"]'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: synthetic-analysis-test
+          path: output/review/
+          retention-days: 7
