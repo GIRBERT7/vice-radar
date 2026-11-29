@@ -11,6 +11,7 @@ on:
       - tests/test_license_review.py
       - scripts/clip_shortlist.py
       - scripts/clip_license_scan.py
+      - scripts/clip_rights_queue.py
       - agents/license_review.py
       - .github/workflows/clip-discovery.yml
 concurrency:
@@ -40,6 +41,8 @@ jobs:
         run: python -m scripts.clip_shortlist
       - name: Inspect reported licenses
         run: python -m scripts.clip_license_scan
+      - name: Prepare rights review queue
+        run: python -m scripts.clip_rights_queue
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -48,5 +51,6 @@ jobs:
             output/clip-candidates.json
             output/clip-shortlist.json
             output/clip-license-report.json
+            output/clip-rights-queue.json
           if-no-files-found: error
           retention-days: 14
