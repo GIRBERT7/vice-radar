@@ -49,6 +49,22 @@ def render(plan):
         vf += ",drawbox=x=90:y=310:w=900:h=4:color=0x65e2dd@0.6:t=fill"
         vf += ",fade=t=in:st=0:d=0.18"
         vf += f",fade=t=out:st={max(0,duration-0.18):.3f}:d=0.18"
+        # Phrase captions timed proportionally to the narration, not word alignment.
+        words=s["narration"].split()
+        groups=[words[j:j+5] for j in range(0,len(words),5)]
+        def stamp(t):
+            ms=round(t*1000)
+            return f"{ms//3600000:02d}:{ms//60000%60:02d}:{ms//1000%60:02d},{ms%1000:03d}"
+        cues=[]
+        offset=0
+        for k,group in enumerate(groups):
+            start=voice_seconds*offset/len(words)
+            offset+=len(group)
+            end=voice_seconds*offset/len(words)
+            cues.append(f"{k+1}\n{stamp(start)} --> {stamp(end)}\n{' '.join(group)}\n")
+        subtitle=out/f"plan{i}.srt"
+        subtitle.write_text("\n".join(cues),encoding="utf-8")
+        vf += f",subtitles={subtitle}:force_style='FontName=DejaVu Sans,FontSize=17,Alignment=2,MarginV=48,Outline=2,Shadow=0'"
         subprocess.run(["ffmpeg","-y","-loop","1","-i",str(out/f"plan{i}.png"),"-i",str(out/f"plan{i}.wav"),"-vf",vf,"-c:v","libx264","-preset","fast","-pix_fmt","yuv420p","-c:a","aac","-ar","48000","-af","apad","-t",str(duration),str(out/f"plan{i}.mp4")],check=True)
     (out/"scene-timing.json").write_text(json.dumps(timing,indent=2))
     (out/"plan-concat.txt").write_text("".join(f"file 'plan{i}.mp4'\n" for i in range(len(scenes))))
