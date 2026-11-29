@@ -2,7 +2,7 @@ import json, urllib.request, urllib.parse, xml.etree.ElementTree as ET
 from pathlib import Path
 
 def discover():
-    queries=["GTA 6 gameplay hidden details","GTA VI map exploration gameplay","GTA VI environmental details gameplay"]
+    queries=["GTA VI funny moments","GTA 6 bugs glitches","GTA VI random events NPC","GTA 6 unexpected gameplay moments","GTA VI vehicle physics gameplay","GTA 6 easter eggs secrets","GTA VI map exploration","GTA 6 realistic details","GTA VI weather gameplay","GTA 6 viral gameplay clips","GTA VI comparison GTA V","GTA 6 new discoveries"]
     items={}; errors=[]
     for query in queries:
         url="https://www.bing.com/search?"+urllib.parse.urlencode({"q":query+" site:youtube.com/watch","format":"rss"})
@@ -15,7 +15,9 @@ def discover():
                 link=item.findtext("link","")
                 p=urllib.parse.urlparse(link)
                 if p.scheme!="https" or p.hostname not in ("www.youtube.com","youtube.com") or p.path!="/watch": continue
-                items[link]={"url":link,"title":item.findtext("title","")[:300],"query":query,"authenticity":"pending","reuse_permission":"pending","analysis":"pending","publication_allowed":False}
+                key=urllib.parse.parse_qs(p.query).get("v",[""])[0]
+                if not key: continue
+                items[key]={"url":"https://www.youtube.com/watch?v="+urllib.parse.quote(key),"title":item.findtext("title","")[:300],"query":query,"authenticity":"pending","reuse_permission":"pending","analysis":"pending","publication_allowed":False}
         except (OSError,ValueError,ET.ParseError) as e:
             errors.append({"query":query,"error":type(e).__name__})
     return {"candidates":list(items.values()),"errors":errors,"publication_allowed":False}
