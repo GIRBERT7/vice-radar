@@ -79,3 +79,32 @@ def collect_pages(urls):
             errors.append({"source":url,"status":type(exc).__name__})
     unique={x["sources"][0]:x for x in results}
     return list(unique.values()),errors
+
+class SourceMetadata(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.description=""
+    def handle_starttag(self,tag,attrs):
+        if tag=="meta":
+            a=dict(attrs)
+            if a.get("name","").lower()=="description" or a.get("property")=="og:description":
+                self.description=a.get("content") or self.description
+
+def inspect_sources(candidates, limit=5):
+    opener=urllib.request.build_opener(OfficialRedirect())
+    for candidate in candidates[:limit]:
+        url=candidate["sources"][0]
+        if not allowed(url):
+            continue
+        try:
+            with opener.open(url,timeout=10) as response:
+                raw=response.read(2000001)
+                final=response.geturl()
+            if len(raw)>2000000:
+                raise ValueError("Page too large")
+            parser=SourceMetadata()
+            parser.feed(raw.decode("utf-8",errors="replace"))
+            candidate["source_metadata"]={"url":final,"description_excerpt":" ".join(parser.description.split()[:20]),"status":"pending_review"}
+        except (OSError,ValueError) as exc:
+            candidate["source_metadata"]={"url":url,"status":type(exc).__name__}
+    return candidates
