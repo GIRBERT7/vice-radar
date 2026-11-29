@@ -1,6 +1,12 @@
 name: Clip discovery pilot
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - scripts/clip_discovery.py
+      - tests/test_clip_discovery.py
+      - .github/workflows/clip-discovery.yml
 permissions:
   contents: read
 jobs:
@@ -12,6 +18,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Test clip discovery logic
+        run: python -m unittest discover -s tests -p 'test_clip_discovery.py' -v
       - name: Install metadata search client
         run: python -m pip install 'yt-dlp>=2025.1.1,<2028'
       - name: Find video candidates
