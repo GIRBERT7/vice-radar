@@ -26,5 +26,31 @@
       "Las postales de la colección aparecen disponibles en seis tamaños."
     ],
     "review_note": "Verificación limitada al catálogo de ilustraciones. No autoriza reutilizar los archivos gráficos."
+  },
+  {
+    "topic": "La ambientación musical de Leonida",
+    "category": "curiosidades",
+    "verification": "verified",
+    "sources": [
+      "https://www.rockstargames.com/VI"
+    ],
+    "evidence": [
+      "La presentación oficial distingue la radio del juego y su banda sonora.",
+      "Rockstar también presenta la música original compuesta para acompañar la experiencia."
+    ],
+    "review_note": "Solo categorías musicales anunciadas; sin reutilizar música ni afirmar canciones específicas."
+  },
+  {
+    "topic": "La identidad visual del parque nacional Mount Kalaga",
+    "category": "mapa",
+    "verification": "verified",
+    "sources": [
+      "https://www.rockstargames.com/VI/media/artwork-wallpapers"
+    ],
+    "evidence": [
+      "Mount Kalaga aparece identificado como parque nacional en el catálogo artístico oficial.",
+      "Su postal tiene seis formatos de tamaño disponibles."
+    ],
+    "review_note": "Solo denominación y catálogo; sin afirmar geografía ni autorizar reutilización de imágenes."
   }
 ]
