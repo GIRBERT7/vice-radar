@@ -1,0 +1,36 @@
+{
+  "strategy": "clip_first",
+  "status": "planned",
+  "discovery": [
+    "YouTube",
+    "Reddit",
+    "specialist_media",
+    "official_game_media"
+  ],
+  "topics": [
+    "map_details",
+    "environment",
+    "gameplay_features",
+    "visual_comparisons",
+    "easter_eggs"
+  ],
+  "requirements": {
+    "authenticity_review": true,
+    "reuse_permission": true,
+    "original_commentary": true,
+    "source_attribution": true,
+    "no_automatic_download_without_permission": true
+  },
+  "pipeline": [
+    "discover",
+    "review_authenticity_and_rights",
+    "inspect_frames",
+    "verify_observations",
+    "write_original_script",
+    "edit",
+    "sound_design",
+    "human_review"
+  ],
+  "paid_fallback": false,
+  "publication_allowed": false
+}
