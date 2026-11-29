@@ -50,4 +50,5 @@ jobs:
             output/production-manifest.json
             output/editorial-queue.json
             output/editorial-plan.json
+            output/scene-timing.json
           retention-days: 14
