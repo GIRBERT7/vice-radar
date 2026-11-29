@@ -11,6 +11,7 @@ def select_briefs(briefs, history, topic=None, revision=False):
 from pathlib import Path
 from agents.scene_plan import validate
 from agents.researcher import allowed
+from agents.visual_director import direct
 
 def prepare(brief):
     if brief.get("status")!="awaiting_script" or not brief.get("sources") or not brief.get("evidence"):
@@ -29,7 +30,7 @@ def prepare(brief):
         places=("Vice City","Leonida Keys","Grassrivers","Port Gellhorn","Ambrosia","Mount Kalaga")
         names=[name for name in places if name.casefold() in sentence.casefold()]
         caption=" / ".join(names) if names else sentence
-        scenes.append({"narration":sentence,"caption":caption,"seconds":10,"visual":"original_radar","motion":"pan" if len(scenes)%2 else "pulse"})
+        scenes.append({"narration":sentence,"caption":caption,"seconds":10,**direct(sentence,brief.get("category","general"),len(scenes))})
     scenes.append({"narration":"¿Qué otro detalle te gustaría explorar?","caption":"VICE RADAR","seconds":5,"visual":"original_typography","motion":"pulse"})
     plan={"scenes":scenes,"sources":brief["sources"],"publication_allowed":False,"editorial_review_required":True,"topic":topic,"evidence":evidence[:4]}
     validate(plan)
