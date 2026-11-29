@@ -7,13 +7,15 @@ on:
       - scripts/clip_discovery.py
       - tests/test_clip_discovery.py
       - scripts/clip_shortlist.py
+      - scripts/clip_license_scan.py
+      - agents/license_review.py
       - .github/workflows/clip-discovery.yml
 permissions:
   contents: read
 jobs:
   discover:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,6 +30,8 @@ jobs:
       - name: Prioritize candidate clips
         if: success()
         run: python -m scripts.clip_shortlist
+      - name: Inspect reported licenses
+        run: python -m scripts.clip_license_scan
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -35,5 +39,6 @@ jobs:
           path: |
             output/clip-candidates.json
             output/clip-shortlist.json
+            output/clip-license-report.json
           if-no-files-found: error
           retention-days: 14
