@@ -1,0 +1,25 @@
+{
+  "scenes": [
+    {
+      "narration": "¿Qué detalles buscarías primero al explorar un mundo abierto?",
+      "caption": "¿QUÉ BUSCARÍAS?",
+      "seconds": 6,
+      "visual": "original_radar",
+      "motion": "pulse"
+    },
+    {
+      "narration": "En Vice Radar analizaremos regiones, paisajes y curiosidades de Leonida, distinguiendo los hechos de las teorías.",
+      "caption": "EXPLORA LEONIDA",
+      "seconds": 9,
+      "visual": "original_abstract_map",
+      "motion": "pan"
+    },
+    {
+      "narration": "Cuéntanos qué región te gustaría conocer primero.",
+      "caption": "TU PRÓXIMO DESTINO",
+      "seconds": 5,
+      "visual": "original_typography",
+      "motion": "zoom"
+    }
+  ]
+}
