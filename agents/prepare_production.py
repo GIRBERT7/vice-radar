@@ -2,10 +2,14 @@ import argparse
 import json
 from pathlib import Path
 from agents.scene_plan import validate
+from agents.researcher import allowed
 
 def prepare(brief):
     if brief.get("status")!="awaiting_script" or not brief.get("sources") or not brief.get("evidence"):
         raise ValueError("Reviewed editorial brief required")
+    sources=brief["sources"]
+    if not isinstance(sources,list) or not all(isinstance(s,str) and allowed(s) for s in sources):
+        raise ValueError("Official source URLs required")
     evidence=brief["evidence"]
     if not isinstance(evidence,list) or not all(isinstance(x,str) and x.strip() for x in evidence):
         raise ValueError("Expected reviewed evidence sentences")
@@ -16,7 +20,7 @@ def prepare(brief):
             raise ValueError("Evidence sentence too long")
         scenes.append({"narration":sentence,"caption":"DETALLE DOCUMENTADO","seconds":10,"visual":"original_radar","motion":"pan"})
     scenes.append({"narration":"¿Qué otro detalle te gustaría explorar?","caption":"VICE RADAR","seconds":5,"visual":"original_typography","motion":"pulse"})
-    plan={"scenes":scenes,"sources":brief["sources"],"publication_allowed":False}
+    plan={"scenes":scenes,"sources":brief["sources"],"publication_allowed":False,"editorial_review_required":True,"topic":topic,"evidence":evidence[:4]}
     validate(plan)
     return plan
 
